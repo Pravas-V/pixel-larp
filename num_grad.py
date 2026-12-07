@@ -1,0 +1,105 @@
+import numpy as np
+
+def _unbroadcast(grad : np.ndarray, shape : tuple[int]):
+    '''Sums grad over every axis that broadcasting stretched until it matches shape'''
+    # drop extra leading axes
+    while grad.ndim > len(shape):          # grad has more dims than shape
+        grad = grad.sum(axis=0)      # sum axis 0
+
+    # collapse axes that were size 1
+    for i, size in enumerate(shape):
+        if size == 1:         # size is 1, grad.shape[i] isn't
+            grad = grad.sum(axis = i, keepdims=True)  # sum axis i, keepdims=True
+
+    return grad
+
+class Tensor:
+
+    def __init__(
+            self,
+            data,
+            _children = ()
+    ):
+        self.data = np.asarray(data, dtype=np.float64)
+        self.grad = np.zeros_like(self.data)
+        self._backward = lambda : None
+        self._prev = set(_children)
+
+
+    def __add__(self, other):
+
+        if not isinstance(other, Tensor):
+            other = Tensor(other) 
+
+        out_data = self.data + other.data
+        out = Tensor(out_data, (self, other))
+
+        def _backward():
+            self.grad += _unbroadcast(out.grad, self.data.shape)
+            other.grad += _unbroadcast(out.grad, other.data.shape)
+        out._backward = _backward
+
+        return out
+
+    def __radd__(self, other):
+        return self + other
+
+    def __mul__(self, other):
+
+        if not isinstance(other, Tensor):
+            other = Tensor(other)
+
+        out_data = self.data * other.data
+        out = Tensor(out_data, (self, other))
+
+        def _backward():
+            self.grad += _unbroadcast(other.data * out.grad, self.data.shape)
+            other.grad += _unbroadcast(self.data * out.grad, other.data.shape)
+        out._backward = _backward
+
+        return out
+
+    def __rmul__(self, other):
+        return self * other
+
+    def __sub__(self, other):
+        return self + (-other)
+
+    def __rsub__(self, other):
+        return -self + other
+
+    def __neg__(self):
+        out_data = -self.data
+        out = Tensor(out_data, (self,))
+
+        def _backward():
+            self.grad += -out.grad
+        out._backward = _backward
+
+        return out
+
+    def backward(self):
+        self.grad = np.ones_like(self.data)
+        stack = [self]
+        state = {}
+        topo = []
+        while stack:
+            cur = stack.pop()
+            if cur not in state:
+                stack.append(cur)
+                state[cur] = 1
+                for node in cur._prev:
+                    stack.append(node)
+            elif state[cur] == 1:
+                topo.append(cur)
+                state[cur] = 2
+
+        for node in reversed(topo):
+            node._backward()
+
+    @property
+    def shape(self):
+        return self.data.shape
+
+
+
