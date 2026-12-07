@@ -14,3 +14,7 @@ def load_mnist() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     test_images = read_idx("data/test-images.idx3-ubyte", offset=16).reshape(-1, 784) / 255
 
     return train_labels, train_images, test_labels, test_images
+
+def get_batch(images : np.ndarray, labels : np.ndarray, batch_size : int) -> tuple[np.ndarray, np.ndarray]:
+    ixs = np.random.randint(0, len(images), size=batch_size)
+    return images[ixs], labels[ixs]
