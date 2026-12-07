@@ -100,6 +100,28 @@ class Tensor:
 
         return out
 
+    def exp(self):
+        out_data = np.exp(self.data)
+        out = Tensor(out_data, (self, ))
+
+        def _backward():
+            self.grad += out.data * out.grad
+        out._backward = _backward
+
+        return out
+
+    def log(self):
+        out_data = np.log(self.data)
+        out = Tensor(out_data, (self, ))
+
+        def _backward():
+            self.grad += out.grad / self.data
+        out._backward = _backward
+
+        return out
+
+    
+
     def backward(self):
         self.grad = np.ones_like(self.data)
         stack = [self]
