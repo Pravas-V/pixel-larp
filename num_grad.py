@@ -78,6 +78,17 @@ class Tensor:
 
         return out
 
+    def __matmul__(self, other):
+        out_data = self.data @ other.data
+        out = Tensor(out_data, (self, other))
+
+        def _backward():
+            self.grad += out.grad @ other.data.T
+            other.grad += self.data.T @ out.grad
+        out._backward = _backward
+
+        return out
+
     def backward(self):
         self.grad = np.ones_like(self.data)
         stack = [self]
