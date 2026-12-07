@@ -112,5 +112,17 @@ class Tensor:
     def shape(self):
         return self.data.shape
 
+    @classmethod
+    def randn(cls, shape, std=1.0):
+        out_data = np.random.normal(size=shape, scale=std)
+        return cls(out_data)
+
+    @classmethod
+    def zeros(cls, shape):
+        out_data = np.zeros(shape)
+        return cls(out_data)
+
+    
+
 
 
