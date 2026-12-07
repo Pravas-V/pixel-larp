@@ -120,7 +120,18 @@ class Tensor:
 
         return out
 
-    
+    def sum(self, axis : int | None = None, keepdims : bool = False):
+        out_data = np.sum(self.data, axis=axis, keepdims=keepdims)
+        out = Tensor(out_data, (self, ))
+
+        def _backward():
+            grad = out.grad
+            if axis is not None and not keepdims:
+                grad = np.expand_dims(grad, axis=axis)
+            self.grad += grad
+        out._backward = _backward
+
+        return out
 
     def backward(self):
         self.grad = np.ones_like(self.data)
