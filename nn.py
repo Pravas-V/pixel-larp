@@ -11,3 +11,4 @@ class Linear:
 
     def parameters(self) -> list[Tensor]:
         return [self.weight, self.bias]
+

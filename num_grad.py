@@ -89,6 +89,17 @@ class Tensor:
 
         return out
 
+    def relu(self):
+        mask = np.where(self.data > 0)
+        out_data = self.data * mask
+        out = Tensor(out_data, (self, ))
+
+        def _backward():
+            self.grad += out.grad * mask
+        out._backward = _backward
+
+        return out
+
     def backward(self):
         self.grad = np.ones_like(self.data)
         stack = [self]
