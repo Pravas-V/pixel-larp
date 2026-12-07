@@ -12,3 +12,22 @@ class Linear:
     def parameters(self) -> list[Tensor]:
         return [self.weight, self.bias]
 
+
+class MLP: 
+
+    def __init__(self, layer_sizes : list[int]):
+        self.layer_sizes = layer_sizes
+        self.layers = [Linear(layer_sizes[i], layer_sizes[i + 1]) for i in range(len(layer_sizes) - 1)]
+
+    def __call__(self, x : Tensor) -> Tensor:
+        for layer in self.layers[:-1]:
+            x = layer(x).relu()
+        x = self.layers[-1](x)
+        return x
+
+    def parameters(self) -> list[Tensor]:
+        params = []
+        for layer in self.layers:
+            params.extend(layer.parameters())
+        return params
+
