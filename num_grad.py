@@ -68,6 +68,26 @@ class Tensor:
     def __rsub__(self, other):
         return -self + other
 
+    def __truediv__(self, other):
+
+        if not isinstance(other, Tensor):
+            other = Tensor(other) 
+
+        return self * (other ** -1)
+
+    def __rtruediv__(self, other):
+        return other * self ** -1
+
+    def __pow__(self, p : float):
+        out_data = np.power(self.data, p)
+        out = Tensor(out_data, (self, ))
+
+        def _backward():
+            self.grad += p * np.power(self.data, p - 1) * out.grad
+        out._backward = _backward
+
+        return out
+
     def __neg__(self):
         out_data = -self.data
         out = Tensor(out_data, (self,))
