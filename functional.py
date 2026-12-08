@@ -23,10 +23,11 @@ def im2col(image : np.ndarray, kernel_size : int) -> np.ndarray:
     out_h = H - kernel_size + 1
     out_w = W - kernel_size + 1
     out = np.zeros(shape=(out_h * out_w, kernel_size * kernel_size))
-    for y in range(out_h):
-        for x in range(out_w):
-            patch = image[:, y: y + kernel_size, x: x + kernel_size].reshape(-1)
-            out[y * out_w + x] = patch
+    for i in range(kernel_size):
+        for j in range(kernel_size):
+            block = image[0, i : i + out_h, j : j + out_w]
+            col = kernel_size * i + j
+            out[:, col] = block.reshape(-1)
 
     return out
             
