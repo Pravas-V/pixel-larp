@@ -110,7 +110,7 @@ class Tensor:
         return out
 
     def relu(self):
-        mask = np.where(self.data > 0)
+        mask = self.data > 0
         out_data = self.data * mask
         out = Tensor(out_data, (self, ))
 
