@@ -19,17 +19,22 @@ def cross_entropy(probs : Tensor, targets : np.ndarray) -> Tensor:
 ##################################################################
 
 def im2col(image : np.ndarray, kernel_size : int) -> np.ndarray:
-    _, H, W = image.shape
+    '''
+    image : np.ndarray (B, channels, H, W)
+        -> B is the batch size
+        -> channels = 1 for gray scale images
+    '''
+    B, _, H, W = image.shape
     out_h = H - kernel_size + 1
     out_w = W - kernel_size + 1
-    out = np.zeros(shape=(out_h * out_w, kernel_size * kernel_size))
+    out = np.zeros(shape=(B, out_h * out_w, kernel_size * kernel_size))
     for i in range(kernel_size):
         for j in range(kernel_size):
-            block = image[0, i : i + out_h, j : j + out_w]
+            block = image[:, 0, i : i + out_h, j : j + out_w]
             col = kernel_size * i + j
-            out[:, col] = block.reshape(-1)
+            out[:, :, col] = block.reshape(B, -1)
 
-    return out
+    return out.reshape(-1, kernel_size * kernel_size)
             
 
 
