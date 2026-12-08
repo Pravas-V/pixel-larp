@@ -15,3 +15,21 @@ def cross_entropy(probs : Tensor, targets : np.ndarray) -> Tensor:
     p = probs.log() * one_hot
     tot_loss = p.sum()
     return -tot_loss / B
+
+##################################################################
+
+def im2col(image : np.ndarray, kernel_size : int) -> np.ndarray:
+    _, H, W = image.shape
+    out_h = H - kernel_size + 1
+    out_w = W - kernel_size + 1
+    out = np.zeros(shape=(out_h * out_w, kernel_size * kernel_size))
+    for y in range(out_h):
+        for x in range(out_w):
+            patch = image[:, y: y + kernel_size, x: x + kernel_size].reshape(-1)
+            out[y * out_w + x] = patch
+
+    return out
+            
+
+
+
