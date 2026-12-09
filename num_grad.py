@@ -153,6 +153,17 @@ class Tensor:
 
         return out
 
+    def max(self, axis : tuple) -> Tensor:
+        out_data = np.max(self.data, axis=axis)
+        out = Tensor(out_data, (self, ))
+
+        def _backward():
+            mask = np.max(self.data, axis=axis, keepdims=True) == self.data
+            self.grad += mask * np.expand_dims(out.grad, axis)
+        out._backward = _backward
+
+        return out
+
     def reshape(self, *shape : int) -> Tensor:
         out_data = self.data.reshape(shape)
         out = Tensor(out_data, (self, ))
