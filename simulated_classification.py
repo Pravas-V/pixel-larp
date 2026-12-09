@@ -1,10 +1,12 @@
+# THIS CODE WAS GENERATED USING CLAUDE
+
 import numpy as np
 import matplotlib.pyplot as plt
 from num_grad import Tensor
 from nn import MLP
 from optim import AdamW
 from functional import softmax, cross_entropy
-from visualize import draw_network, plot_classification
+from visualize import live_network, plot_classification
 
 # 2 numbers in, 2 classes out: class 1 if x1 * x2 > 0 (same sign), else class 0
 lo, hi = -2, 2
@@ -27,5 +29,5 @@ for step in range(steps):
         print(f'step {step + 1}: loss = {loss.data:.4f}, acc = {acc:.3f}')
 
 plot_classification(model, X, y, lo, hi)
-draw_network(model, np.array([1.0, 1.5]))
+live_network(model, lo, hi, X, y)
 plt.show()

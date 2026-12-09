@@ -1,10 +1,12 @@
+# THIS CODE WAS GENERATED USING CLAUDE
+
 import numpy as np
 import matplotlib.pyplot as plt
 from num_grad import Tensor
 from nn import MLP
 from optim import AdamW
 from functional import mse_loss
-from visualize import draw_network, plot_regression
+from visualize import live_network, plot_regression
 
 
 def f(x: np.ndarray) -> np.ndarray:
@@ -29,5 +31,5 @@ for step in range(steps):
         print(f'step {step + 1}: loss = {loss.data:.5f}')
 
 plot_regression(model, f, x_min, x_max)
-draw_network(model, np.array([2.5]))
+live_network(model, x_min, x_max, f=f)
 plt.show()

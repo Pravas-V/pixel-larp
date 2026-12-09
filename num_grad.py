@@ -26,7 +26,7 @@ class Tensor:
         self._prev = set(_children)
 
 
-    def __add__(self, other):
+    def __add__(self, other): 
 
         if not isinstance(other, Tensor):
             other = Tensor(other) 
