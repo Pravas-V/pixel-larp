@@ -23,7 +23,7 @@ def evaluate(model: CNN, images: np.ndarray, labels: np.ndarray, image_size: int
 
 def train(model: CNN, train_images: np.ndarray, train_labels: np.ndarray,
           test_images: np.ndarray, test_labels: np.ndarray, image_size: int = 28,
-          steps: int = 10000, lr: float = 1e-3, batch_size: int = 128) -> list[float]:
+          steps: int = 20000, lr: float = 1e-3, batch_size: int = 128) -> list[float]:
 
     opt = AdamW(model.parameters(), lr=lr)    # AdamW over the model's parameters
 
@@ -56,5 +56,5 @@ def train(model: CNN, train_images: np.ndarray, train_labels: np.ndarray,
 
 if __name__ == "__main__":
     train_labels, train_images, test_labels, test_images = load_mnist()
-    model = CNN(image_size=28, out_channels=8, kernel_size=3, mlp_sizes=[128, 10])   # CNN(image_size, out_channels, kernel_size, mlp_sizes)
+    model = CNN(image_size=28, out_channels=16, kernel_size=3, mlp_sizes=[128, 10])   # CNN(image_size, out_channels, kernel_size, mlp_sizes)
     losses = train(model, train_images, train_labels, test_images, test_labels)  # train(...) with image_size=28

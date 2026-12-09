@@ -62,10 +62,10 @@ class Tensor:
     def __rmul__(self, other):
         return self * other
 
-    def __sub__(self, other):
+    def __sub__(self, other) -> Tensor:
         return self + (-other)
 
-    def __rsub__(self, other):
+    def __rsub__(self, other) -> Tensor:
         return -self + other
 
     def __truediv__(self, other):

@@ -16,6 +16,11 @@ def cross_entropy(probs : Tensor, targets : np.ndarray) -> Tensor:
     tot_loss = p.sum()
     return -tot_loss / B
 
+def mse_loss(pred : Tensor, targets : np.ndarray) -> Tensor:
+    e_sq = (pred - targets)**2
+    return e_sq.sum() / len(targets)
+
+
 ##################################################################
 
 def im2col(image : np.ndarray, kernel_size : int) -> np.ndarray:
