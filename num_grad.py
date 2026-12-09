@@ -153,6 +153,16 @@ class Tensor:
 
         return out
 
+    def reshape(self, *shape : int) -> Tensor:
+        out_data = self.data.reshape(shape)
+        out = Tensor(out_data, (self, ))
+
+        def _backward():
+            self.grad += out.grad.reshape(self.shape)
+        out._backward = _backward
+
+        return out
+
     def backward(self):
         self.grad = np.ones_like(self.data)
         stack = [self]
