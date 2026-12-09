@@ -1,4 +1,5 @@
 from num_grad import Tensor
+from functional import im2col
 
 class Linear:
 
@@ -30,4 +31,27 @@ class MLP:
         for layer in self.layers:
             params.extend(layer.parameters())
         return params
+
+
+class Conv2d:
+
+    def __init__(self, out_channels : int, kernel_size : int):
+        self.weight = Tensor.randn(shape=(kernel_size * kernel_size, out_channels), std=(2 / (kernel_size * kernel_size))**0.5)
+        self.bias = Tensor.zeros(shape=(out_channels, ))
+        self.out_channels = out_channels
+        self.kernel_size = kernel_size
+        
+
+    def __call__(self, x : Tensor) -> Tensor:
+        B, _, H, W = x.shape  # _ is the number of channels, it is always 1 for gray scale images
+        table = Tensor(im2col(x.data, self.kernel_size))
+        out = table @ self.weight + self.bias
+        out_h = H - self.kernel_size + 1
+        out_w = W - self.kernel_size + 1
+        return out.reshape(B, out_h, out_w, self.out_channels)
+
+    def parameters(self) -> list[Tensor]:
+        return [self.weight, self.bias]
+
+
 
