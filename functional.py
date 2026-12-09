@@ -36,6 +36,9 @@ def im2col(image : np.ndarray, kernel_size : int) -> np.ndarray:
 
     return out.reshape(-1, kernel_size * kernel_size)
             
+def max_pool2d(x : Tensor) -> Tensor:
+    B, H, W, C = x.shape
+    return x.reshape(B, H//2, 2, W//2, 2, C).max(axis=(2, 4))
 
 
 
